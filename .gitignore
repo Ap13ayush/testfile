@@ -1,0 +1,17 @@
+# Maven
+target/
+
+# TestNG output
+test-output/
+
+# IDE files
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+
+# OS / logs
+.DS_Store
+*.log
