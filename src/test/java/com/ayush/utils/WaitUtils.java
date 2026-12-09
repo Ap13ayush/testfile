@@ -31,6 +31,10 @@ public final class WaitUtils {
         return getWait(driver).until(ExpectedConditions.visibilityOf(element));
     }
 
+    public static boolean waitForInvisible(WebDriver driver, WebElement element) {
+        return getWait(driver).until(ExpectedConditions.invisibilityOf(element));
+    }
+
     public static WebElement waitForClickable(WebDriver driver, By locator) {
         return getWait(driver).until(ExpectedConditions.elementToBeClickable(locator));
     }
@@ -45,5 +49,16 @@ public final class WaitUtils {
 
     public static boolean waitForUrlContains(WebDriver driver, String fragment) {
         return getWait(driver).until(ExpectedConditions.urlContains(fragment));
+    }
+
+    public static void waitForSelectOptionsLoaded(WebDriver driver, By selectLocator) {
+        getWait(driver).until(d -> d.findElements(selectLocator).stream()
+                .findFirst()
+                .map(sel -> sel.findElements(By.tagName("option")).size() > 1)
+                .orElse(false));
+    }
+
+    public static void waitForNonEmptyText(WebDriver driver, WebElement element) {
+        getWait(driver).until(d -> element.isDisplayed() && !element.getText().trim().isEmpty());
     }
 }
