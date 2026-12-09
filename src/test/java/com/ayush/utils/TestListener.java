@@ -20,7 +20,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * TestNG listener that captures screenshots on failure and writes a standalone HTML report.
+ * TestNG listener that captures screenshots on pass/failure and writes a standalone HTML report.
  */
 public class TestListener implements ITestListener, ISuiteListener {
 
@@ -38,26 +38,19 @@ public class TestListener implements ITestListener, ISuiteListener {
 
     @Override
     public void onTestSuccess(ITestResult result) {
-        record(result, "PASS", null);
+        Path screenshotPath = captureForResult(result, "passed");
+        record(result, "PASS", screenshotPath, "passed");
     }
 
     @Override
     public void onTestFailure(ITestResult result) {
-        Path screenshotPath = null;
-        Object instance = result.getInstance();
-        if (instance instanceof BaseTest baseTest) {
-            WebDriver driver = baseTest.getDriver();
-            screenshotPath = ScreenshotUtils.captureScreenshot(driver, result.getMethod().getMethodName());
-            if (screenshotPath != null) {
-                Reporter.log("Failure screenshot saved to: " + screenshotPath.toAbsolutePath());
-            }
-        }
-        record(result, "FAIL", screenshotPath);
+        Path screenshotPath = captureForResult(result, "failed");
+        record(result, "FAIL", screenshotPath, "failed");
     }
 
     @Override
     public void onTestSkipped(ITestResult result) {
-        record(result, "SKIP", null);
+        record(result, "SKIP", null, "");
     }
 
     @Override
@@ -65,13 +58,26 @@ public class TestListener implements ITestListener, ISuiteListener {
         writeHtmlReport(suite.getName());
     }
 
-    private void record(ITestResult result, String status, Path screenshotPath) {
+    private Path captureForResult(ITestResult result, String outcomeFolder) {
+        Object instance = result.getInstance();
+        if (!(instance instanceof BaseTest baseTest)) {
+            return null;
+        }
+        WebDriver driver = baseTest.getDriver();
+        Path screenshotPath = ScreenshotUtils.captureScreenshot(driver, result.getMethod().getMethodName(), outcomeFolder);
+        if (screenshotPath != null) {
+            Reporter.log(outcomeFolder + " screenshot saved to: " + screenshotPath.toAbsolutePath());
+        }
+        return screenshotPath;
+    }
+
+    private void record(ITestResult result, String status, Path screenshotPath, String outcomeFolder) {
         long durationMs = Math.max(0, result.getEndMillis() - result.getStartMillis());
         String description = result.getMethod().getDescription();
         String errorMessage = result.getThrowable() != null ? result.getThrowable().toString() : "";
         String relativeScreenshot = "";
         if (screenshotPath != null) {
-            relativeScreenshot = "../screenshots/" + screenshotPath.getFileName();
+            relativeScreenshot = "../screenshots/" + outcomeFolder + "/" + screenshotPath.getFileName();
         }
         records.add(new TestRecord(
                 result.getTestClass().getName(),

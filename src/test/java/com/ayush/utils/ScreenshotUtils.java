@@ -14,25 +14,29 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Utility for capturing browser screenshots on test failures.
+ * Utility for capturing browser screenshots for passed and failed tests.
  */
 public final class ScreenshotUtils {
 
-    private static final Path SCREENSHOT_DIR = Paths.get("target", "screenshots");
+    private static final Path SCREENSHOT_ROOT = Paths.get("target", "screenshots");
     private static final DateTimeFormatter TS_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss_SSS");
 
     private ScreenshotUtils() {
     }
 
-    public static Path captureScreenshot(WebDriver driver, String testName) {
+    public static Path captureScreenshot(WebDriver driver, String testName, String outcomeFolder) {
         if (driver == null) {
             return null;
         }
         try {
-            Files.createDirectories(SCREENSHOT_DIR);
+            Path targetDir = (outcomeFolder == null || outcomeFolder.isBlank())
+                    ? SCREENSHOT_ROOT
+                    : SCREENSHOT_ROOT.resolve(outcomeFolder);
+            Files.createDirectories(targetDir);
+
             String safeName = testName.replaceAll("[^a-zA-Z0-9._-]", "_");
             String fileName = safeName + "_" + LocalDateTime.now().format(TS_FORMAT) + ".png";
-            Path destination = SCREENSHOT_DIR.resolve(fileName);
+            Path destination = targetDir.resolve(fileName);
 
             File source = ((TakesScreenshot) driver).getScreenshotAs(OutputType.FILE);
             Files.copy(source.toPath(), destination, StandardCopyOption.REPLACE_EXISTING);

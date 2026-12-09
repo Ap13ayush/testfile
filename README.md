@@ -31,7 +31,7 @@ Automated UI and validation test suite for the multi-step Registration Page at `
                     │   ├── RegistrationTests.java # Functional, UI, and negative validation tests
                     │   └── SampleSeleniumTest.java
                     └── utils
-                        ├── ScreenshotUtils.java   # Captures PNG screenshots on test failures
+                        ├── ScreenshotUtils.java   # Captures PNG screenshots on test pass/failure
                         ├── TestListener.java      # TestNG listener generating HTML report + screenshots
                         └── WaitUtils.java         # Explicit WebDriverWait helpers (no Thread.sleep)
 ```
@@ -70,14 +70,15 @@ Run all commands from the repository root (`/home/ayush/Desktop/testfile`). If `
 /home/ayush/.local/bin/mvn test -Dtest=RegistrationTests#testValidRegistrationFlow -Dheadless=false
 ```
 
-## Viewing HTML Reports & Failure Screenshots
+## Viewing HTML Reports & Screenshots
 
-After running `mvn test`, reports and failure screenshots are generated under `target/`:
+After running `mvn test`, reports and screenshots are generated under `target/`:
 
-- **Custom HTML Report** (with failure screenshot links): `target/reports/test-report.html`
+- **Custom HTML Report** (with pass & failure screenshot links): `target/reports/test-report.html`
 - **TestNG Emailable Summary**: `target/surefire-reports/emailable-report.html`
 - **TestNG Full Suite Report**: `target/surefire-reports/index.html`
-- **Failure Screenshots**: `target/screenshots/`
+- **Passed Test Screenshots**: `target/screenshots/passed/`
+- **Failed Test Screenshots**: `target/screenshots/failed/`
 
 Open directly in a browser:
 ```bash
