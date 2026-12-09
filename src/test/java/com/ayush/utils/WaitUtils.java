@@ -1,6 +1,7 @@
 package com.ayush.utils;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -60,5 +61,10 @@ public final class WaitUtils {
 
     public static void waitForNonEmptyText(WebDriver driver, WebElement element) {
         getWait(driver).until(d -> element.isDisplayed() && !element.getText().trim().isEmpty());
+    }
+
+    public static void waitForAjaxIdle(WebDriver driver) {
+        getWait(driver).until(d -> Boolean.TRUE.equals(((JavascriptExecutor) d).executeScript(
+                "return !window.jQuery || window.jQuery.active === 0;")));
     }
 }

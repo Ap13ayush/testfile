@@ -4,8 +4,11 @@ import com.ayush.utils.WaitUtils;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
+import org.openqa.selenium.NoSuchElementException;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
 
@@ -111,7 +114,8 @@ public class RegistrationPage {
 
     // Dynamic Select2 Locators
     private static final By SELECT2_SEARCH_INPUT = By.cssSelector(".select2-container--open .select2-search__field");
-    private static final By SELECT2_RESULT_OPTIONS = By.cssSelector(".select2-container--open .select2-results__option[role='option']");
+    private static final By SELECT2_RESULT_OPTIONS = By
+            .cssSelector(".select2-container--open .select2-results__options .select2-results__option:not(.select2-results__message)");
     private static final By COUNTRY_SELECT = By.id("id_country");
     private static final By STATE_SELECT = By.id("id_state");
 
@@ -123,6 +127,7 @@ public class RegistrationPage {
     public RegistrationPage open(String url) {
         driver.get(url);
         WaitUtils.waitForVisible(driver, nameInput);
+        WaitUtils.waitForVisible(driver, continueButton);
         return this;
     }
 
@@ -197,7 +202,8 @@ public class RegistrationPage {
     /**
      * Enters all Step 1 user details without clicking Continue.
      */
-    public RegistrationPage enterBasicDetails(String name, String email, String orgName, String password, boolean acceptTerms) {
+    public RegistrationPage enterBasicDetails(String name, String email, String orgName, String password,
+            boolean acceptTerms) {
         enterName(name);
         enterEmail(email);
         enterOrgName(orgName);
@@ -209,7 +215,13 @@ public class RegistrationPage {
     public RegistrationPage clickContinue() {
         WebElement btn = WaitUtils.waitForVisible(driver, continueButton);
         ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block: 'center'});", btn);
-        btn.click();
+        if (isContinueButtonEnabled()) {
+            btn.click();
+        } else {
+            // Disabled button uses pointer-events: none; click at coordinates without
+            // triggering ElementClickInterceptedException
+            new Actions(driver).moveToElement(btn).click().perform();
+        }
         return this;
     }
 
@@ -231,6 +243,7 @@ public class RegistrationPage {
     public void waitForStep2() {
         WaitUtils.waitForVisible(driver, phoneInput);
         WaitUtils.waitForVisible(driver, registerButton);
+        WaitUtils.waitForSelectOptionsLoaded(driver, COUNTRY_SELECT);
     }
 
     // ==================== Step 2 Actions ====================
@@ -342,6 +355,15 @@ public class RegistrationPage {
         return readErrorText(emailError);
     }
 
+    /**
+     * Reads textContent of #email-error even when Bootstrap d-none keeps it hidden
+     * after blur.
+     */
+    public String getEmailErrorDomText() {
+        String text = emailError.getAttribute("textContent");
+        return text != null ? text.trim() : "";
+    }
+
     public String getOrganizationError() {
         return readErrorText(organizationError);
     }
@@ -399,10 +421,14 @@ public class RegistrationPage {
     }
 
     private String readErrorText(WebElement errorElement) {
-        if (!errorElement.isDisplayed()) {
+        try {
+            if (!errorElement.isDisplayed()) {
+                return "";
+            }
+            return errorElement.getText().trim();
+        } catch (NoSuchElementException | StaleElementReferenceException e) {
             return "";
         }
-        return errorElement.getText().trim();
     }
 
     private void collectError(Map<String, String> target, String key, WebElement element) {
