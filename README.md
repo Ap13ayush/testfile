@@ -28,8 +28,7 @@ Automated UI and validation test suite for the multi-step Registration Page at `
                     ├── pages
                     │   └── RegistrationPage.java  # Step 1 & Step 2 locators, actions, error getters
                     ├── tests
-                    │   ├── RegistrationTests.java # Functional, UI, and negative validation tests
-                    │   └── SampleSeleniumTest.java
+                    │   └── RegistrationTests.java # Functional, UI, and negative validation tests
                     └── utils
                         ├── ScreenshotUtils.java   # Captures PNG screenshots on test pass/failure
                         ├── TestListener.java      # TestNG listener generating HTML report + screenshots
